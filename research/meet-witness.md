@@ -1,0 +1,23 @@
+# Exact binary-subspace intersection certificates
+
+This extends the elimination-free affine chart step to spans and intersections. It is a deterministic, independently reviewed linear-algebra check, not a P vs. NP result, not a novelty claim, and not a proof-assistant theorem. It does not replace the production compiler yet.
+
+Let L,R be the two supplied generator matrices with n explicit ambient rows and arbitrary column counts l,r. Columns need not be independent. The certificate gives matrices I,X,Y, coefficient maps for both inclusions on each side, and a left inverse H for D=[I X Y]. Verify the five identities
+```
+L = [I X] A    [I X] = L B
+R = [I Y] C    [I Y] = R E
+H [I X Y] = Id
+```
+with all shapes fixed by the declared ambient dimension and list lengths. The first four equations give exact equality of each span, even for redundant input generators. The last proves all columns of D independent. A vector in both spans has two decompositions Ii+Xx = Ij+Yy; independence shows i=j and x=y=0. Thus I is an ordered basis for the exact intersection, not merely a common subspace. The left, right, sum, and meet dimensions are respectively i+x, i+y, i+x+y, and i. Conversely, a certificate exists: take a basis of the intersection, extend separately to each space, and their concatenated columns are independent by the same argument in reverse. Extend a left inverse from the resulting span to the full ambient space. No auxiliary elimination is needed in the verifier. This construction handles empty spans, equal spans, disjoint spans, redundant/zero generator columns and zero ambient dimension without special mathematical cases.
+
+### Resource and soundness boundaries
+
+With d=i+x+y, u=i+x and v=i+y, the dense certificate stores n*d bits for D, n*d for H, and 2lu+2rv bits for coefficients, plus framing. Straight matrix multiplication costs at most O(n( lu+rv+d² )+n+l+r+d) elementary bit operations under explicit dimensions and a conventional dense bit layout. The packed Python prototype validates words and uses exact linear combinations and parity dot products. No speedup over recomputing elimination is claimed; additional proof data trades verifier dependence on the producer for space. The standalone verifier does not accept a locally valid proof for global scope unless the arguments L,R are bound to the claimed child/outside data by the caller. Dropping H makes the check unsound: for L=R=span(1), take I empty and X=Y=(1); all four span equations hold, but the true meet has dimension one.
+
+### Implication for gluing
+
+Once a pair of child spaces is verified against its parent and outside spaces, take W as the correctly certified parent boundary basis. Compute Q=HW and verify DQ=W (HW by itself is only a projection in general). Partition Q into I,X,Y rows. A left split uses the I,X components, and a right split uses the Y component. Both lie in their respective child boundaries: the left vector is W minus the right child vector, and the right vector is W minus the left child vector, while W lies in the parent outside span. For actual child boundary bases U,V, verify the overlap coefficient maps by U A_I=I and V B_I=I, and split coefficient maps by U A_W=[I X]Q_{I,X} and V B_W=Y Q_Y. Check the fallback identities even if Q is derived, not supplied. Compatible functionals agree on I, so every valid choice of split gives the same glued value. This is a checkable map prescription, not yet integrated with the receipt decoder. Exactness, independence, and ancestor scoping of boundary bases still need to be checked, not inferred from these reconstruction identities.
+
+### Executed controls
+
+From the repository root run `python3 proof_engineering/test_meet_witness.py`. The old elimination-based meet acted only as an untrusted producer. The oracle enumerated all spaces through dimension four by closure under adjoining vectors and compared actual set intersection. All 4,775 ordered subspace pairs and 955 redundant-generator variants passed. Of the scheduled bit mutations, 15,508 were rejected and 266 still valid; the latter independently checked against the true intersection rather than counted as errors. Nine targeted malformed or forged receipts were rejected, including the fake empty meet above. Local measured wall time 0.724 s including shell pipeline. Independent challenger verified the soundness, redundant-input handling, dimensions and need for the DQ=W reconstruction check. No Lean kernel run. Next demonstrate a certificate-driven gluing verifier on a full tiny tree without using the current span/meet compiler at verification time, or pivot if the data overhead dominates.

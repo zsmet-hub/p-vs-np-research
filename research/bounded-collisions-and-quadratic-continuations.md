@@ -1,0 +1,20 @@
+# Bounded collision multiplicity and exact single-quadratic cut state counts
+
+## Actual multiplicity promises do not remove parameterized hardness
+
+Consider $k$-Clique on an ordered graph. Build $k$ parts each copying the vertex set, with an edge between copies in increasing part order iff the originals occur in strictly increasing order and are adjacent. This makes $k$-cliques correspond bijectively and ensures no clique exceeds $k$. Apply the [tagged subcube construction](collision-hardness-and-joint-rank-frontier.md), and pad with private zero requirements so every form has exactly $D$ checks, choosing $D$ strictly greater than maximum nonedge degree. All outputs are private unless zero, and the zero set of labels is always a clique. Each $k$-clique fixes exactly $kD$ distinct bits, since no member shares a conflict bit with another member. Thus each gives exactly $2^{N-kD}$ inputs with a complete size-$k$ zero fiber, where $N$ is the total number of input bits. These input sets are disjoint for distinct $k$-cliques. For $k\ge2$ there are no nonzero size-$k$ fibers.
+
+With the promise that actual largest fiber is **at most** $B=k$, top-bin decision inherits W[1]-hardness and exact top-bin counting inherits #W[1]-hardness by exact division (parameterized metric reduction). If actual largest fiber must **equal** $B$, top-bin existence is automatic but counting remains hard: add an isolated $K_k$ to the partite instance before forming the padded forms and subtract one after the normalization. In contrast, for $B=1$ all fibers are singletons. At any fixed $B$ one can enumerate at most $B$ labels, sum their Gaussian agreement counts, and perform triangular binomial inversion. This explains the gap between a polynomial for each fixed $B$ and a uniform fixed-parameter bound. No unconditional lower bound or general complexity-class separation is claimed.
+
+Reproduce: [285 graph and parameter controls](../experiments/bounded_multiplicity_clique_reduction.py), with padding and exact-bound cases.
+
+## How many continuation functions does one Boolean quadratic have?
+
+At a supplied cut, write a single quadratic equation as $Q(p,z)=q(p)+r(z)+p^\top Bz=0$, with $r(0)=0$, prefix $p$ and suffix $z$. Let $L=B^\top$, $\rho=\operatorname{rank}L$, and $K=\ker L$. A continuation function (acceptance of a suffix for a fixed prefix) is determined uniquely by $(Lp,q(p))$: the difference of two residual polynomials from distinct pairs is a nonzero affine function, and therefore the two acceptance predicates differ on some suffix. Consequently the exact number of distinct functions is $2^{\rho+1}-C$, where $C$ is the number of cosets of $K$ on which $q$ is constant.
+
+Let $q_0=q+q(0)$ and let $\beta$ be its polar form. The derivative along $k\in K$ is $q(p+k)+q(p)=q_0(k)+\beta(p,k)$. If $\beta$ is nonzero on $K\times K$, that derivative as a function of $k$ cannot vanish identically on any coset, so $C=0$. Otherwise $q_0$ is linear on $K$. For a basis $k_i$ of $K$, define $Mp=(\beta(p,k_i))_i$ and $d=(q_0(k_i))_i$. A coset is constant exactly on the solutions of $Mp=d$; $K\subseteq\ker M$ ensures consistency is representative-independent. If that system is inconsistent $C=0$; otherwise $C=2^{\rho-\operatorname{rank}M}$ by dividing its number of solutions by $|K|$. This gives the exact number in polynomial bit time even if the count is exponential. It does not construct the exponentially wide representation or extend to unrestricted simultaneous constraints.
+
+The globally false continuation can occur only if the suffix polynomial is affine. Writing it as $\ell\cdot z$, test the single affine fiber $Lp=\ell$ and whether it contains a prefix of parity one. If this succeeds, subtract one if pruning false constants. Keeping the globally true function is not the same as keeping a distinct state for all accepted suffix assignments.
+
+Reproduce: [10,810 exhaustive small polynomial/cut cases and 720 seeded controls](../experiments/quadratic_continuation_count.py) against actual suffix truth tables. No proof assistant was run.
+

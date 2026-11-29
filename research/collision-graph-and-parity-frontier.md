@@ -1,0 +1,16 @@
+# Sparse collision-graph inversion and parity-frontier counting
+
+These are independent parameterized descriptions for synthetic Boolean systems.
+
+## Collision graph
+
+For a list of weighted affine forms put an edge between labels whose two forms can agree at some input. Calculate every edge by Gaussian consistency. Every actual fiber is a clique, but some cliques never agree simultaneously. For each nonempty clique $C$, initialize $E(C)$ to the number of inputs satisfying every agreement in $C$, found by Gaussian elimination relative to an anchor member. To remove extraneous members from these counts, for each vertex $v$ and each clique $C$ containing it with $|C|>1$, subtract $E(C)$ from $E(C\setminus\{v\})$. After processing a vertex set $P$, $E(C)$ counts agreements with no additional labels in $P$ belonging to the common fiber. This holds because the subtracted states already exclude previously processed extras. A missing clique cannot contribute. Finally bin $E(C)$ at the total weight of $C$.
+
+In degeneracy order every vertex has at most $d$ later neighbors, so at most $R2^d$ candidates suffice for $R$ forms, after the quadratic pair test. All other bit work per candidate is polynomial in the explicit input; each individual count is bounded by the exterior cube size. Duplicate forms can be combined by summing weights and disconnected components' histograms can be added even when they use the same exterior bits. The [fixture](../experiments/degenerate_collision_graph_histogram.py) checks a rank-64 collision path with 127 cliques, a jointly impossible clique with feasible triangles, duplicate and disconnected forms, and 200 seeded controls against brute force. No exponential dependence on joint difference rank for this parameterization.
+
+## A supplied frontier for local constraints and one global quadratic
+
+Read original variables in the supplied order. Store the assigned values still used by an unfinished local row or by a global quadratic monomial with a future endpoint. Also store the partial parity of the constant and already completed global monomials. The state weight counts all valid prefixes passing the finished local rows. On each bit, evaluate newly finished local rows and charge all newly finished global monomials once. Every needed older value is in the state by its definition. Discard the closed bits and combine identical states by addition. The empty frontier's even bit returns the exact count; at frontier width $w$ there are at most $2^{w+1}$ states and polynomial bit time per transition. No chart multiplicity correction is needed because original variables are branched on and forced choices are checked.
+
+The global term's cut variables cannot be ignored: after reading $z$ in $pz$ with a free middle bit, both prefixes have parity zero, but their even continuation counts are four and two. The [fixture](../experiments/frontier_parity_solver.py) reproduces four exhaustive small cases and a 426-variable clustered case with peak ten states at width three. The blocked order refuses cap 16. Independent cluster parity counts combine by convolution on the two-element group. No order-selection, general polynomial-time, or proof-kernel claim.
+

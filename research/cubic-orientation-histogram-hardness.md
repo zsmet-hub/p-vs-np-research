@@ -1,0 +1,14 @@
+# Cubic signed read-twice histogram hardness via orientation moments
+
+The [signed read-twice optimization](signed-read-twice-optimal-rank.md) finds full rank in polynomial time whenever it exists. This section shows that **the entire exact histogram** is #P-hard even when full rank always exists, every clause block is three-by-three, and each exterior bit appears just twice, with opposite signs. Unlike the [positive edge-cover reduction](read-twice-edge-cover-histograms.md), this proof has bounded block width. It does not prove hardness of a single specified bin on this narrower signed class.
+
+Let $G=(V,E)$ be a simple 3-regular graph, with $n=|V|$ and $e=|E|$. Each exterior bit orients one edge; its positive occurrence goes in one endpoint's clause and its negative occurrence in the other's. The clause is satisfied iff an edge is oriented toward its vertex. Use a three-by-three cycle block whose entries are the incident false-literal flags. Exactly as in the [basic reduction](quadratic-histogram-counting-boundary.md), each untouched vertex causes one rank loss. Let $C_v$ count orientations with exactly $v$ untouched vertices. Then the aggregate center fiber histogram, on $h=3n$ center variables, satisfies $H_{2^v}=2^{h-v}C_v$. Every component contains a cycle, so a full-rank orientation always exists by the constructive result.
+
+To recover the independence polynomial, form the exact binomial moments
+$$M_j=\sum_v \binom vj C_v.$$
+This counts an orientation and a chosen set $S$ of $j$ untouched vertices. Such a set must be independent: an edge inside $S$ necessarily has an incoming endpoint in $S$. Conversely, for an independent set $S$, each incident edge is forced away from its single endpoint in $S$; every other edge is free. In the 3-regular case there are precisely $3j$ distinct forced edges. Thus
+$$M_j=2^{e-3j}i_j(G),$$
+where $i_j(G)$ counts the independent sets of size $j$. For $3j>e$ there cannot be an independent set and $M_j=0$. Otherwise recover $i_j$ by exact division. All arithmetic is polynomial in the explicit graph size, including binomial coefficients and bit length, and at most $n+1$ histogram bins are relevant. [Greenhill's 3-regular independent-set counting theorem](https://web.maths.unsw.edu.au/~csg/papers/complexity.pdf) therefore transfers hardness to this exact histogram. More generally the moment contribution of an independent set is $2^{e-\sum_{u\in S}\deg u}$, so regularity is used to remove these weights without interpolation.
+
+The [fixture](../experiments/cubic_orientation_histogram.py) compares every orientation with Gaussian rank for all small labeled graphs through four vertices and three cubic cases (complete graph on four vertices, complete bipartite graph on two sets of three, and the cube). It checks the entire moment identity and reconstructs independent-set counts. This is a scoped reduction, not a proof-kernel result or a separation of complexity classes.
+
