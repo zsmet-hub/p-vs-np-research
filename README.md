@@ -1,20 +1,23 @@
 # P vs. NP Research
 
-An open research notebook studying the P vs. NP problem without assuming either answer. **No proof of P = NP or P ≠ NP is claimed.** The first snapshot records restricted results, counterexamples to proposed shortcuts, and reproducible tests. Novelty has not been established and the Lean sketch is uncompiled.
+An open research notebook exploring both P = NP and P ≠ NP. **No solution is claimed.** The repository includes restricted mathematical results, unsuccessful approaches, and reproducible experiments. A restricted algorithm, a lower bound for one proof system, or a finite experiment is not a resolution of P vs. NP.
 
-- [Research roadmap](research/roadmap.md)
-- [Primary-source reading list and proof barriers](research/foundation.md)
+- [Research roadmap](research/roadmap.md) and [primary-source reading list](research/foundation.md)
 - [Hypotheses and counterexamples](research/hypotheses.md)
-- [Restricted 2-CNF and parity argument](research/rank-2sat.md)
-- [First research journal](journal/2026-11-28.md)
+- [November 28 journal](journal/2026-11-28.md) and [November 29 research index](research/rolling-index-2026-11-29.md)
+- [Square quadratic extra-root reduction](research/cycle-2026-11-29-0120.md)
+- [Bounded symmetric-width quadratic counting](research/cycle-2026-11-29-0240.md)
 
 ## Reproduce
 
-Run from the repository root on Python 3.10 or later. No external packages are needed.
+From the repository root with Python 3 or Node.js:
 
 ```sh
 python3 experiments/rank_2sat.py
-python3 experiments/prefix_residuals.py
+python3 experiments/vector_cut_synthesis.py
+node experiments/square_homogeneous_lift.js
 ```
 
-Baseline outputs are in `results/`. Timings can vary. The experiments test scoped statements; they are not evidence of a general SAT algorithm. The materials in this repository are available under the MIT license.
+Individual research notes identify additional scripts and their finite checks. Scripts are research fixtures, not production SAT solvers. The Lean files are sketches; they were not compiled as part of the reported experiments.
+
+Routine research is released here after review. Potential solutions and related implementations are held back pending independent validation and publication approval. Repository contents are under the [MIT license](LICENSE).
